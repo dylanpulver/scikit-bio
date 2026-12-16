@@ -42,6 +42,7 @@
 
 ### Bug Fixes
 
+* Fixed `skbio.stats.composition.ilr` and `ilr_inv` transposing the other axes of an array with three or more dimensions when `axis` is not one of the last two.
 * Fixed `permdisp` rejecting distance matrices with fewer than ten samples when its positive `dimensions` default exceeds the matrix size; it now caps PCoA dimensions to the number of samples ([#2723](https://github.com/scikit-bio/scikit-bio/issues/2723)).
 
 ### Performance enhancements

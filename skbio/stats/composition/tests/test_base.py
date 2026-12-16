@@ -845,6 +845,17 @@ class CompositionTests(TestCase, ArrayAPITestMixin):
             self.assertEqual(list(result.shape), expected_shape)
             self.assert_close(result, expected, rtol=_RELAXED_RTOL)
 
+    def test_ilr_axis(self):
+        # the other axes keep their order whichever axis is transformed
+        data = rand(3, 4, 5, 6) + 1e-6
+        for axis in range(-4, 4):
+            exp = np.moveaxis(ilr(np.moveaxis(data, axis, -1)), -1, axis)
+            obs = ilr(data, axis=axis)
+            npt.assert_allclose(obs, exp)
+            exp = np.moveaxis(ilr_inv(np.moveaxis(obs, axis, -1)), -1, axis)
+            npt.assert_allclose(ilr_inv(obs, axis=axis), exp)
+            npt.assert_allclose(exp, closure(data, axis=axis))
+
     @array_backends("numpy", "jax", "torch", "cupy")
     def test_ilr_inv_backends(self, xp, device):
         axis = 1
