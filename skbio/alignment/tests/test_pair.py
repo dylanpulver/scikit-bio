@@ -642,6 +642,15 @@ class PairAlignTests(unittest.TestCase):
                          gap_cost=(np.nan, np.nan))
         self.assertTrue(np.isnan(obs.score))
 
+    def test_pair_align_atol_stops(self):
+        """Tolerance in locating alternative stops."""
+        # The scores at stops (1, 1) and (2, 3) are 1 and 1 + 2 ** -17. Only the
+        # latter is optimal without tolerance.
+        kwargs = {"mode": "local", "gap_cost": 1 - 2 ** -17, "max_paths": None}
+        obs = pair_align("xy", "xzy", atol=0, **kwargs)
+        self.assertEqual(obs.score, 1 + 2 ** -17)
+        self.assertListEqual([x.to_cigar() for x in obs.paths], ["1M1I1M"])
+
     def test_pair_align_atol(self):
         """Tolerance in score comparison."""
         # In this case, one valid path is omitted due to float32 rounding when there is

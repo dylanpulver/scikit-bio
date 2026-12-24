@@ -450,7 +450,7 @@ def pair_align(
     if max_paths == 1 or max_paths == 0:
         score, stops = _one_stop(matrices[0], local, trail1, trail2)
     else:
-        score, stops = _all_stops(matrices[0], local, trail1, trail2)
+        score, stops = _all_stops(matrices[0], local, trail1, trail2, eps=atol)
 
     # Traceback from each stop to reconstruct optimal alignment path(s).
     args = (gap_open, gap_extend, local, lead1, lead2, trail1, trail2, atol)
