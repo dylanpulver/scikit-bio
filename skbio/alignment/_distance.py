@@ -134,7 +134,8 @@ def align_dists(
 
     # determine preset or custom function
     func, preset = _get_preset(metric)
-    name = func.__name__
+    # callable objects such as `functools.partial` may not have `__name__`
+    name = getattr(func, "__name__", type(func).__name__)
 
     # validate sequence type
     dtype = alignment.dtype

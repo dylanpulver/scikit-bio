@@ -7,6 +7,7 @@
 # ----------------------------------------------------------------------------
 
 from unittest import TestCase, main
+from functools import partial
 
 import numpy as np
 import numpy.testing as npt
@@ -142,6 +143,21 @@ class AlignDistsTests(TestCase):
         obs = align_dists(self.msa1, metric1, shared_by_all=False)
         exp = np.array([2, 3, 4, 1, 2, 3], dtype=float)
         npt.assert_array_equal(obs.condensed_form(), exp)
+
+    def test_align_dists_custom_callable(self):
+        """Custom callable objects without `__name__`."""
+
+        def metric1(seq1, seq2, char="A"):
+            return seq1.count(char) + seq2.count(char)
+
+        class Metric:
+            def __call__(self, seq1, seq2):
+                return metric1(seq1, seq2)
+
+        exp = np.array([2, 1, 2, 1, 2, 1], dtype=float)
+        for func in (Metric(), partial(metric1, char="A")):
+            obs = align_dists(self.msa1, func)
+            npt.assert_array_equal(obs.condensed_form(), exp)
 
     def test_align_dists_hamming(self):
         """Hamming distance."""
