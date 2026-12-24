@@ -642,6 +642,18 @@ class PairAlignTests(unittest.TestCase):
                          gap_cost=(np.nan, np.nan))
         self.assertTrue(np.isnan(obs.score))
 
+    def test_pair_align_max_paths_multiple_stops(self):
+        """Path limit holds across alternative stops."""
+        # local alignment: three optimal stops, one path each
+        obs = pair_align("x", "xxx", mode="local", max_paths=None)
+        self.assertEqual(len(obs.paths), 3)
+        for k in (1, 2, 3):
+            obs = pair_align("x", "xxx", mode="local", max_paths=k)
+            self.assertEqual(len(obs.paths), k)
+        # semi-global alignment: three optimal stops
+        obs = pair_align("A", "AAA", free_ends=True, max_paths=2)
+        self.assertListEqual([x.to_cigar() for x in obs.paths], ["1M2I", "1I1M1I"])
+
     def test_pair_align_atol(self):
         """Tolerance in score comparison."""
         # In this case, one valid path is omitted due to float32 rounding when there is

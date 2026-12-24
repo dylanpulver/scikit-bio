@@ -1308,7 +1308,7 @@ def _traceback_all(
             if finished:
                 paths.append(_encode_path(path[pos:], i0, i1, j0, j1))
                 if max_paths and len(paths) == max_paths:
-                    break
+                    return paths
                 else:
                     continue
 
